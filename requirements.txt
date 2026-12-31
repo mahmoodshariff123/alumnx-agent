@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+python-multipart
+google-genai
+mcp>=1.8,<2
+pypdf
+python-docx
+python-dotenv
