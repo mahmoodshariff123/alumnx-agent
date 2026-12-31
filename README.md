@@ -4,9 +4,7 @@ WhatsApp-style assistant: knowledge-base chat, resume-based job matching, token 
 
 ## Run
 1. `pip install -r requirements.txt`
-2. Copy `.env.example` to `.env` and fill it in.
-3. Paste the knowledge base into `kb.md`.
-4. `uvicorn app:app --reload`, then open http://localhost:8000 (dashboard: /dashboard).
+2. `uvicorn app:app --reload`, then open http://localhost:8000 (dashboard: /dashboard).
 
 ## Design
 - FastAPI, SQLite and plain HTML: one service, no build step.
