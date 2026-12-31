@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alumnx Assistant</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px system-ui;height:100dvh;display:flex;flex-direction:column;background:#efeae2;color:#111b21}
+header,form{display:flex;gap:8px;padding:10px;align-items:center}header{background:#075e54;color:#fff}header b{flex:1}
+select{max-width:40%}#log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:80%;padding:8px 12px;border-radius:8px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{align-self:flex-end;background:#d9fdd3}.bot{align-self:flex-start}small{display:block;color:#667781;margin-top:4px}
+form{background:#f0f2f5}#t{flex:1;min-width:0;padding:10px;border:0;border-radius:20px}button{cursor:pointer}.on{background:#25d366}
+</style>
+<header><b>Alumnx Assistant</b><select id="list" aria-label="Past chats"></select><button id="new">New chat</button></header>
+<div id="log"></div>
+<form><label title="Upload resume">📎<input id="f" type="file" accept=".pdf,.docx" hidden></label>
+<input id="t" placeholder="Type a message" aria-label="Message" autocomplete="off"><button>Send</button></form>
+<script>
+const $=s=>document.querySelector(s), user=localStorage.user||(localStorage.user=crypto.randomUUID());
+let conv=localStorage.conv||crypto.randomUUID();
+function add(m){
+  const d=document.createElement('div');d.className='m '+m.role;d.textContent=m.text;
+  if(m.role==='bot'&&m.id){
+    const s=document.createElement('small'),u=m.usage,f=x=>`${x.input} in, ${x.output} out, $${x.cost.toFixed(6)}`;
+    s.textContent=`This query: ${f(u.query)}\nChat: ${f(u.conversation)}`;
+    s.title=u.stages.map(x=>`${x.stage}: ${f(x)}`).join('\n');d.append(s);
+    for(const [v,e] of [['happy','🙂'],['neutral','😐'],['not happy','🙁']]){
+      const b=document.createElement('button');b.textContent=e;b.title=v;if(m.feedback===v)b.className='on';
+      b.onclick=async()=>{await api('/api/feedback',json({user,id:m.id,value:v}));d.querySelectorAll('button').forEach(x=>x.className='');b.className='on'};
+      d.append(b);
+    }
+  }
+  $('#log').append(d);d.scrollIntoView();return d;
+}
+const json=o=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});
+async function api(url,o){const r=await fetch(url,o);if(!r.ok)throw Error((await r.json().catch(()=>({}))).detail||'Request failed. Try again.');return r.json()}
+async function load(){
+  localStorage.conv=conv;$('#log').textContent='';
+  (await api(`/api/messages?user=${user}&conv=${conv}`)).forEach(add);
+  await chats();
+}
+async function chats(){
+  const l=await api(`/api/conversations?user=${user}`);
+  if(!l.some(c=>c.conv===conv))l.unshift({conv,title:'New chat'});
+  $('#list').replaceChildren(...l.map(c=>new Option(c.title.slice(0,40),c.conv,false,c.conv===conv)));
+}
+async function send(shown,url,o){
+  add({role:'user',text:shown});const w=add({role:'bot',text:'typing…'});
+  $('form button').disabled=true;
+  try{const r=await api(url,o);w.remove();add({role:'bot',...r});await chats()}
+  catch(e){w.textContent=e.message}
+  $('form button').disabled=false;
+}
+$('form').onsubmit=e=>{e.preventDefault();const text=$('#t').value.trim();if(!text||$('form button').disabled)return;$('#t').value='';send(text,'/api/chat',json({user,conv,text}))};
+$('#f').onchange=e=>{const file=e.target.files[0];if(!file)return;const b=new FormData();b.append('file',file);b.append('user',user);b.append('conv',conv);send('📄 '+file.name,'/api/resume',{method:'POST',body:b});e.target.value=''};
+$('#new').onclick=()=>{conv=crypto.randomUUID();load()};
+$('#list').onchange=e=>{conv=e.target.value;load()};
+load();
+</script>
