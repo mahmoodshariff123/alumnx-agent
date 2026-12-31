@@ -177,4 +177,10 @@ def stats(x_admin_key: str = Header("")):
 def dashboard():
     return FileResponse("static/dashboard.html")
 
+@app.get("/")
+def home():
+    return FileResponse("index.html")
+
+app.mount("/", StaticFiles(directory="static", html=True))
+
 app.mount("/", StaticFiles(directory="static", html=True))
