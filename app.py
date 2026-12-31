@@ -18,7 +18,7 @@ PRICE = {MODEL: (0.25, 1.50), EMBED: (0.15, 0)}
 ai = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 app = FastAPI()
 
-db = sqlite3.connect(os.getenv("DB", "app.db"), check_same_thread=False, isolation_level=None)
+db = sqlite3.connect(os.getenv("DB", "/tmp/app.db"), check_same_thread=False, isolation_level=None)
 db.row_factory = sqlite3.Row
 db.executescript("""
 create table if not exists msg(id integer primary key, conv text, user text, role text, text text,
