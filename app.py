@@ -182,5 +182,3 @@ def home():
     return FileResponse("index.html")
 
 app.mount("/", StaticFiles(directory="static", html=True))
-
-app.mount("/", StaticFiles(directory="static", html=True))
