@@ -10,26 +10,26 @@
 <style>
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html, body {
   width: 100%;
   height: 100%;
-  margin: 0;
+  overflow: hidden;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #111b21;
 }
 
 body {
-  font-family: Arial, sans-serif;
-  color: #111b21;
   background: #efeae2;
-  overflow: hidden;
 }
 
 .app {
   width: 100%;
-  height: 100%;
+  height: 100vh;
   height: 100dvh;
-  min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -39,8 +39,7 @@ body {
 /* HEADER */
 
 header {
-  height: 68px;
-  min-height: 60px;
+  min-height: 66px;
   flex-shrink: 0;
   padding: 8px clamp(12px, 2vw, 24px);
   display: flex;
@@ -51,8 +50,8 @@ header {
 }
 
 .logo {
-  width: 42px;
-  height: 42px;
+  width: 43px;
+  height: 43px;
   flex-shrink: 0;
   border-radius: 50%;
   background: #d9fdd3;
@@ -80,6 +79,22 @@ header {
   margin-top: 4px;
 }
 
+#new {
+  flex-shrink: 0;
+  border: 1px solid #ffffff55;
+  border-radius: 22px;
+  background: #128c7e;
+  color: white;
+  padding: 9px 15px;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#new:hover {
+  background: #25a69a;
+}
+
 /* CHAT AREA */
 
 #log {
@@ -93,11 +108,14 @@ header {
   flex-direction: column;
   gap: 10px;
   background-color: #efeae2;
-  background-image: radial-gradient(#d8d0c5 .7px, transparent .7px);
+  background-image: radial-gradient(
+    #d8d0c5 .7px,
+    transparent .7px
+  );
   background-size: 20px 20px;
 }
 
-/* CHAT BUBBLES */
+/* MESSAGE BUBBLES */
 
 .m {
   width: fit-content;
@@ -124,12 +142,13 @@ header {
 }
 
 .bot button {
-  border: none;
+  border: 0;
   background: #f0f2f5;
   border-radius: 20px;
   padding: 6px 10px;
   margin: 7px 5px 0 0;
   cursor: pointer;
+  font-size: 15px;
 }
 
 .bot button.on {
@@ -139,12 +158,14 @@ header {
 .welcome {
   align-self: center;
   max-width: 90%;
-  padding: 12px 18px;
-  border-radius: 9px;
   background: white;
   color: #54656f;
-  text-align: center;
+  padding: 12px 18px;
+  border-radius: 9px;
   font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  margin: 15px 0;
 }
 
 /* INPUT BAR */
@@ -153,18 +174,21 @@ form {
   width: 100%;
   min-height: 70px;
   flex-shrink: 0;
+  background: #f0f2f5;
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 10px clamp(10px, 2vw, 20px);
   padding-bottom: max(10px, env(safe-area-inset-bottom));
-  background: #f0f2f5;
 }
 
 .attach {
   flex-shrink: 0;
   font-size: 24px;
   cursor: pointer;
+  color: #54656f;
+  display: flex;
+  align-items: center;
 }
 
 #t {
@@ -172,7 +196,7 @@ form {
   width: 0;
   min-width: 0;
   height: 46px;
-  border: none;
+  border: 0;
   outline: none;
   border-radius: 25px;
   padding: 0 17px;
@@ -180,11 +204,15 @@ form {
   font-size: 16px;
 }
 
+#t:focus {
+  box-shadow: 0 0 0 2px #b8ded1;
+}
+
 .send {
   flex-shrink: 0;
   width: 45px;
   height: 45px;
-  border: none;
+  border: 0;
   border-radius: 50%;
   background: #075e54;
   color: white;
@@ -192,11 +220,16 @@ form {
   cursor: pointer;
 }
 
-.send:disabled {
-  opacity: .5;
+.send:hover {
+  background: #128c7e;
 }
 
-/* TABLET */
+.send:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+/* TABLETS */
 
 @media (min-width: 601px) and (max-width: 1024px) {
   .m {
@@ -212,9 +245,9 @@ form {
 
 @media (max-width: 600px) {
   header {
-    height: 60px;
     min-height: 60px;
-    padding: 7px 12px;
+    padding: 8px 10px;
+    gap: 8px;
   }
 
   .logo {
@@ -224,7 +257,16 @@ form {
   }
 
   .header-info strong {
-    font-size: 15px;
+    font-size: 14px;
+  }
+
+  .header-info small {
+    font-size: 11px;
+  }
+
+  #new {
+    padding: 8px 10px;
+    font-size: 12px;
   }
 
   #log {
@@ -234,6 +276,7 @@ form {
   .m {
     max-width: 88%;
     font-size: 14px;
+    padding: 9px 11px;
   }
 
   form {
@@ -245,7 +288,6 @@ form {
   #t {
     height: 43px;
     padding: 0 13px;
-    font-size: 16px;
   }
 
   .send {
@@ -254,14 +296,15 @@ form {
   }
 }
 
-/* VERY SMALL MOBILE */
+/* VERY SMALL PHONES */
 
 @media (max-width: 360px) {
   .header-info strong {
-    font-size: 14px;
+    font-size: 13px;
   }
 
-  .header-info small {
+  #new {
+    padding: 7px 8px;
     font-size: 11px;
   }
 
@@ -273,39 +316,59 @@ form {
 </head>
 
 <body>
+
 <div class="app">
 
-<header>
-  <div class="logo">A</div>
-  <div class="header-info">
-    <strong>Alumnx Assistant</strong>
-    <small>AI-powered assistant · Online</small>
-  </div>
-  <span>✦</span>
-</header>
+  <!-- HEADER -->
+  <header>
+    <div class="logo">A</div>
 
-<div id="log"></div>
+    <div class="header-info">
+      <strong>Alumnx Assistant</strong>
+      <small>AI-powered assistant · Online</small>
+    </div>
 
-<form id="chatForm">
-  <label class="attach" title="Upload resume">
-    📎
-    <input id="f" type="file" accept=".pdf,.docx" hidden>
-  </label>
+    <button id="new" type="button">＋ New Chat</button>
+  </header>
 
-  <input id="t" placeholder="Type a message..." autocomplete="off">
+  <!-- CHAT MESSAGES -->
+  <div id="log"></div>
 
-  <button class="send" type="submit">➤</button>
-</form>
+  <!-- MESSAGE INPUT -->
+  <form id="chatForm">
+
+    <label class="attach" title="Upload resume">
+      📎
+      <input id="f" type="file" accept=".pdf,.docx" hidden>
+    </label>
+
+    <input
+      id="t"
+      type="text"
+      placeholder="Type a message..."
+      autocomplete="off"
+      aria-label="Message"
+    >
+
+    <button class="send" type="submit" aria-label="Send message">
+      ➤
+    </button>
+
+  </form>
 
 </div>
 
 <script>
 const $ = s => document.querySelector(s);
 
+/* USER AND CONVERSATION */
+
 const user = localStorage.user ||
   (localStorage.user = crypto.randomUUID());
 
 let conv = localStorage.conv || crypto.randomUUID();
+
+/* ADD MESSAGE */
 
 function add(m) {
   const d = document.createElement('div');
@@ -313,27 +376,34 @@ function add(m) {
   d.textContent = m.text ?? '';
 
   if (m.role === 'bot' && m.id) {
+
     for (const [v, e] of [
       ['happy', '🙂'],
       ['neutral', '😐'],
       ['not happy', '🙁']
     ]) {
+
       const b = document.createElement('button');
       b.textContent = e;
       b.title = v;
 
-      if (m.feedback === v) b.className = 'on';
+      if (m.feedback === v) {
+        b.className = 'on';
+      }
 
       b.onclick = async () => {
         try {
           await api('/api/feedback', json({
-            user, id: m.id, value: v
+            user,
+            id: m.id,
+            value: v
           }));
 
-          d.querySelectorAll('button').forEach(
-            x => x.className = ''
-          );
+          d.querySelectorAll('button')
+            .forEach(x => x.className = '');
+
           b.className = 'on';
+
         } catch (e) {
           alert(e.message);
         }
@@ -345,66 +415,96 @@ function add(m) {
 
   $('#log').append(d);
   $('#log').scrollTop = $('#log').scrollHeight;
+
   return d;
 }
 
+/* API HELPERS */
+
 const json = o => ({
   method: 'POST',
-  headers: {'Content-Type': 'application/json'},
+  headers: {
+    'Content-Type': 'application/json'
+  },
   body: JSON.stringify(o)
 });
 
 async function api(url, o) {
   const r = await fetch(url, o);
+
   if (!r.ok) {
     throw Error(
       (await r.json().catch(() => ({}))).detail ||
-      'Request failed. Please try again.'
+      'Something went wrong. Please try again.'
     );
   }
+
   return r.json();
 }
+
+/* LOAD CONVERSATION */
 
 async function load() {
   localStorage.conv = conv;
   $('#log').textContent = '';
+
+  const w = document.createElement('div');
+  w.className = 'welcome';
+  w.textContent = 'Loading your conversation...';
+  $('#log').append(w);
 
   try {
     const messages = await api(
       `/api/messages?user=${encodeURIComponent(user)}&conv=${encodeURIComponent(conv)}`
     );
 
+    w.remove();
+
     if (messages.length) {
       messages.forEach(add);
     } else {
-      const w = document.createElement('div');
-      w.className = 'welcome';
-      w.textContent =
+      const welcome = document.createElement('div');
+      welcome.className = 'welcome';
+      welcome.textContent =
         '🔒 Welcome to Alumnx Assistant. How can I help you today?';
-      $('#log').append(w);
+
+      $('#log').append(welcome);
     }
+
   } catch (e) {
-    const w = document.createElement('div');
-    w.className = 'welcome';
-    w.textContent = 'Unable to load chat. Please refresh.';
-    $('#log').append(w);
+    w.textContent = 'Unable to load chat. Please refresh the page.';
   }
 }
+
+/* SEND MESSAGE */
 
 async function send(shown, url, options) {
   const welcome = $('.welcome');
   if (welcome) welcome.remove();
 
-  add({role: 'user', text: shown});
+  add({
+    role: 'user',
+    text: shown
+  });
 
-  const waiting = add({role: 'bot', text: 'Typing...'});
+  const waiting = add({
+    role: 'bot',
+    text: 'Typing...'
+  });
+
   const button = $('.send');
   button.disabled = true;
 
   try {
     const result = await api(url, options);
+
     waiting.remove();
-    add({role: 'bot', ...result});
+
+    add({
+      role: 'bot',
+      ...result
+    });
+
   } catch (e) {
     waiting.textContent = e.message;
   }
@@ -413,37 +513,69 @@ async function send(shown, url, options) {
   $('#t').focus();
 }
 
+/* SEND TEXT MESSAGE */
+
 $('#chatForm').onsubmit = e => {
   e.preventDefault();
 
   const text = $('#t').value.trim();
+
   if (!text || $('.send').disabled) return;
 
   $('#t').value = '';
 
-  send(text, '/api/chat', json({
-    user, conv, text
-  }));
+  send(
+    text,
+    '/api/chat',
+    json({
+      user,
+      conv,
+      text
+    })
+  );
 };
+
+/* UPLOAD RESUME */
 
 $('#f').onchange = e => {
   const file = e.target.files[0];
+
   if (!file) return;
 
   const data = new FormData();
+
   data.append('file', file);
   data.append('user', user);
   data.append('conv', conv);
 
-  send('📄 ' + file.name, '/api/resume', {
-    method: 'POST',
-    body: data
-  });
+  send(
+    '📄 ' + file.name,
+    '/api/resume',
+    {
+      method: 'POST',
+      body: data
+    }
+  );
 
   e.target.value = '';
 };
 
+/* NEW CHAT */
+
+$('#new').onclick = () => {
+  if ($('.send').disabled) return;
+
+  conv = crypto.randomUUID();
+  localStorage.conv = conv;
+
+  load();
+  $('#t').focus();
+};
+
+/* START APPLICATION */
+
 load();
+
 </script>
 </body>
 </html>
