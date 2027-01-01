@@ -1,22 +1,463 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dashboard</title>
-<style>body{font:15px system-ui;max-width:800px;margin:auto;padding:16px}table{width:100%;border-collapse:collapse}
-td,th{padding:6px;border-bottom:1px solid #ccc;text-align:left}div{overflow-x:auto}h2{color:#075e54;font-size:18px}</style>
-<h1>Alumnx agent dashboard</h1><main></main>
-<script>
-(async()=>{
-const r=await fetch('/api/stats',{headers:{'x-admin-key':prompt('Admin key')||''}});
-const main=document.querySelector('main');
-if(!r.ok){main.textContent='Wrong admin key. Reload to try again.';return}
-for(const [name,rows] of Object.entries(await r.json())){
-  const h=document.createElement('h2');h.textContent=name;main.append(h);
-  if(!rows.length){main.append('No data yet. Send a message in the chat first.');continue}
-  const t=document.createElement('table'),cols=Object.keys(rows[0]);
-  const line=(v,tag)=>{const tr=t.insertRow();v.forEach(x=>{const c=document.createElement(tag);c.textContent=x??'';tr.append(c)})};
-  line(cols,'th');
-  const count=rows[0].n!==undefined,max=Math.max(...rows.map(x=>x.n||0));
-  rows.forEach(x=>{line(cols.map(c=>x[c]),'td');if(count){const b=document.createElement('meter');b.max=max;b.value=x.n;t.rows[t.rows.length-1].insertCell().append(b)}});
-  const d=document.createElement('div');d.append(t);main.append(d);
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alumnx AI Labs | Agent Analytics</title>
+
+<style>
+:root {
+  --purple: #5420a8;
+  --light-purple: #eee7ff;
+  --bg: #f7f6fb;
+  --border: #e8e2f2;
+  --text: #242033;
+  --muted: #777287;
 }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, Arial, sans-serif;
+}
+
+header {
+  background: linear-gradient(110deg,#351078,#7226ce);
+  color: white;
+  padding: 22px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo {
+  width: 43px;
+  height: 43px;
+  background: white;
+  color: #5420a8;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+  font-weight: 900;
+}
+
+header h1 { font-size: 20px; margin: 0; }
+header p { margin: 5px 0 0; font-size: 12px; opacity: .85; }
+
+.date {
+  background: white;
+  color: #5420a8;
+  border: 0;
+  padding: 11px 15px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.container {
+  max-width: 1250px;
+  margin: 25px auto;
+  padding: 0 20px;
+}
+
+.section-title {
+  font-size: 19px;
+  margin: 25px 0 15px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 15px;
+}
+
+.card, .panel {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 19px;
+  box-shadow: 0 3px 12px rgba(55,25,100,.045);
+}
+
+.card-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.card-value {
+  font-size: 27px;
+  font-weight: 750;
+  margin-top: 12px;
+}
+
+.card-icon {
+  color: #793bd2;
+  font-size: 23px;
+  float: right;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 17px;
+}
+
+.panel h3 {
+  font-size: 15px;
+  margin: 0 0 20px;
+}
+
+.table-wrap { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 350px;
+}
+
+th {
+  background: #f0eaff;
+  color: #493078;
+  text-align: left;
+  font-weight: 650;
+}
+
+td, th {
+  padding: 12px;
+  border-bottom: 1px solid #eeeaf3;
+}
+
+tr:hover td { background: #faf8ff; }
+
+.bar-row {
+  margin: 15px 0;
+}
+
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+
+.bar-track {
+  height: 9px;
+  background: #eee8f8;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg,#a879e9,#6825c5);
+  border-radius: 20px;
+}
+
+.status {
+  background: #eee8ff;
+  color: #6029a8;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.empty {
+  padding: 30px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.error {
+  color: #c0392b;
+  padding: 20px;
+  background: #fff0ee;
+  border-radius: 10px;
+}
+
+@media(max-width:850px) {
+  .cards { grid-template-columns: repeat(2,1fr); }
+  .panels { grid-template-columns: 1fr; }
+}
+
+@media(max-width:480px) {
+  .cards { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .card { padding: 13px; }
+  .card-value { font-size: 21px; }
+  .container { padding: 0 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">A</div>
+    <div>
+      <h1>Alumnx AI Labs</h1>
+      <p>Agent Analytics Dashboard</p>
+    </div>
+  </div>
+  <div class="date" id="date">Loading analytics...</div>
+</header>
+
+<div class="container">
+
+  <h2 class="section-title">Overview</h2>
+
+  <section class="cards">
+    <div class="card">
+      <span class="card-icon">◉</span>
+      <div class="card-label">Analytics Groups</div>
+      <div class="card-value" id="groups">—</div>
+    </div>
+
+    <div class="card">
+      <span class="card-icon">▤</span>
+      <div class="card-label">Total Records</div>
+      <div class="card-value" id="records">—</div>
+    </div>
+
+    <div class="card">
+      <span class="card-icon">◈</span>
+      <div class="card-label">Largest Dataset</div>
+      <div class="card-value" id="largest">—</div>
+    </div>
+
+    <div class="card">
+      <span class="card-icon">✓</span>
+      <div class="card-label">API Status</div>
+      <div class="card-value" id="status">—</div>
+    </div>
+  </section>
+
+  <h2 class="section-title">Analytics Overview</h2>
+
+  <section class="panels">
+
+    <div class="panel">
+      <h3>Dataset Distribution</h3>
+      <div id="distribution">
+        <div class="empty">Loading data...</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Available Analytics</h3>
+      <div id="summary">
+        <div class="empty">Loading data...</div>
+      </div>
+    </div>
+
+  </section>
+
+  <h2 class="section-title">Detailed Analytics</h2>
+
+  <section id="tables">
+    <div class="panel empty">Connecting to analytics API...</div>
+  </section>
+
+</div>
+
+<footer>
+  © 2027 Alumnx AI Labs · Agent Analytics Dashboard
+</footer>
+
+<script>
+(async function() {
+
+  const main = document.getElementById("tables");
+
+  document.getElementById("date").textContent =
+    new Date().toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    });
+
+  try {
+
+    const key = prompt("Enter Admin Key") || "";
+
+    const response = await fetch("/api/stats", {
+      headers: { "x-admin-key": key }
+    });
+
+    if (!response.ok) {
+      throw new Error("Authentication failed. Check your admin key.");
+    }
+
+    const data = await response.json();
+
+    const entries = Object.entries(data).filter(
+      ([name, rows]) => Array.isArray(rows)
+    );
+
+    const total = entries.reduce(
+      (sum, [name, rows]) => sum + rows.length, 0
+    );
+
+    const largest = entries.reduce(
+      (best, current) =>
+        current[1].length > best[1].length ? current : best,
+      ["None", []]
+    );
+
+    document.getElementById("groups").textContent = entries.length;
+    document.getElementById("records").textContent = total;
+    document.getElementById("largest").textContent =
+      largest[0].slice(0, 12);
+    document.getElementById("status").textContent = "Online";
+
+    const distribution = document.getElementById("distribution");
+    const summary = document.getElementById("summary");
+
+    distribution.innerHTML = "";
+    summary.innerHTML = "";
+
+    if (!entries.length) {
+      distribution.innerHTML = '<div class="empty">No analytics data available yet.</div>';
+      summary.innerHTML = '<div class="empty">Send a message to your AI agent to begin.</div>';
+    }
+
+    entries.forEach(([name, rows]) => {
+
+      const percent = total
+        ? (rows.length / total) * 100
+        : 0;
+
+      const item = document.createElement("div");
+      item.className = "bar-row";
+
+      const label = document.createElement("div");
+      label.className = "bar-label";
+
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = name;
+
+      const countSpan = document.createElement("strong");
+      countSpan.textContent = rows.length;
+
+      label.append(nameSpan, countSpan);
+
+      const track = document.createElement("div");
+      track.className = "bar-track";
+
+      const fill = document.createElement("div");
+      fill.className = "bar-fill";
+      fill.style.width = percent + "%";
+
+      track.append(fill);
+      item.append(label, track);
+      distribution.append(item);
+
+      const detail = document.createElement("div");
+      detail.className = "bar-row";
+      detail.textContent = name + ": " + rows.length + " records";
+      summary.append(detail);
+
+    });
+
+    if (!entries.length) {
+      main.innerHTML = '<div class="panel empty">No data available.</div>';
+      return;
+    }
+
+    entries.forEach(([name, rows]) => {
+
+      const panel = document.createElement("div");
+      panel.className = "panel";
+      panel.style.marginBottom = "18px";
+
+      const heading = document.createElement("h3");
+      heading.textContent = name;
+      panel.append(heading);
+
+      if (!rows.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "No data yet. Send a message in the chat first.";
+        panel.append(empty);
+        main.append(panel);
+        return;
+      }
+
+      const tableWrap = document.createElement("div");
+      tableWrap.className = "table-wrap";
+
+      const table = document.createElement("table");
+      const columns = Object.keys(rows[0]);
+
+      const thead = table.createTHead();
+      const header = thead.insertRow();
+
+      columns.forEach(col => {
+        const th = document.createElement("th");
+        th.textContent = col;
+        header.append(th);
+      });
+
+      const tbody = table.createTBody();
+
+      rows.forEach(row => {
+        const tr = tbody.insertRow();
+
+        columns.forEach(col => {
+          const td = tr.insertCell();
+          const value = row[col];
+
+          td.textContent =
+            value === null || value === undefined
+              ? "—"
+              : typeof value === "object"
+                ? JSON.stringify(value)
+                : String(value);
+        });
+      });
+
+      tableWrap.append(table);
+      panel.append(tableWrap);
+      main.append(panel);
+
+    });
+
+  } catch(error) {
+
+    document.getElementById("status").textContent = "Error";
+
+    main.innerHTML = "";
+
+    const message = document.createElement("div");
+    message.className = "error";
+    message.textContent = error.message;
+
+    main.append(message);
+
+  }
+
 })();
 </script>
+
+</body>
+</html>
