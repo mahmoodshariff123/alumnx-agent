@@ -298,7 +298,7 @@ footer {
 
   try {
 
-    const key = "1234";
+   const key = prompt("Enter Admin Key") || "";
 
     const response = await fetch("/api/stats", {
       headers: { "x-admin-key": key }
