@@ -1,56 +1,586 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Alumnx Assistant</title>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alumnx AI Assistant</title>
+
 <style>
-*{box-sizing:border-box}body{margin:0;font:15px system-ui;height:100dvh;display:flex;flex-direction:column;background:#efeae2;color:#111b21}
-header,form{display:flex;gap:8px;padding:10px;align-items:center}header{background:#075e54;color:#fff}header b{flex:1}
-select{max-width:40%}#log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.m{max-width:80%;padding:8px 12px;border-radius:8px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere}
-.user{align-self:flex-end;background:#d9fdd3}.bot{align-self:flex-start}small{display:block;color:#667781;margin-top:4px}
-form{background:#f0f2f5}#t{flex:1;min-width:0;padding:10px;border:0;border-radius:20px}button{cursor:pointer}.on{background:#25d366}
+:root {
+  --primary: #7041c5;
+  --primary-dark: #512b9b;
+  --background: #f6f4fb;
+  --text: #252136;
+  --muted: #888398;
+  --border: #ece8f4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+  font-family: Inter, system-ui, Arial, sans-serif;
+  background:
+    radial-gradient(circle at top left,#e9ddff,transparent 40%),
+    #f7f5fb;
+  color: var(--text);
+}
+
+.app {
+  width: 100%;
+  max-width: 1000px;
+  height: 100%;
+  max-height: 850px;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 15px 55px rgba(61,35,105,.10);
+}
+
+/* Header */
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 17px 22px;
+  color: white;
+  background: linear-gradient(110deg,#512b9b,#8653dc);
+}
+
+.logo {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: rgba(255,255,255,.18);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.brand {
+  flex: 1;
+  min-width: 0;
+}
+
+.brand h1 {
+  font-size: 18px;
+  margin: 0;
+  font-weight: 750;
+}
+
+.brand p {
+  font-size: 12px;
+  margin: 4px 0 0;
+  opacity: .85;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+select, .new-chat {
+  max-width: 160px;
+  padding: 9px 11px;
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 9px;
+  color: white;
+  background: rgba(255,255,255,.13);
+  cursor: pointer;
+}
+
+select option {
+  color: #222;
+  background: white;
+}
+
+.new-chat {
+  font-weight: 600;
+}
+
+/* Chat area */
+
+#log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 25px 7%;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  background: #fbfaff;
+  scroll-behavior: smooth;
+}
+
+.welcome {
+  margin: auto;
+  max-width: 440px;
+  text-align: center;
+  padding: 25px;
+}
+
+.welcome-icon {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 17px;
+  border-radius: 23px;
+  background: #eee7fc;
+  color: var(--primary);
+  font-size: 35px;
+}
+
+.welcome h2 {
+  font-size: 24px;
+  margin: 0 0 9px;
+}
+
+.welcome p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* Messages */
+
+.m {
+  max-width: 78%;
+  width: fit-content;
+  padding: 13px 16px;
+  border-radius: 15px;
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  box-shadow: 0 2px 8px rgba(40,20,70,.04);
+}
+
+.user {
+  align-self: flex-end;
+  background: #7041c5;
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+.bot {
+  align-self: flex-start;
+  background: white;
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+
+.bot button {
+  margin: 10px 5px 0 0;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 6px 10px;
+  background: #faf8ff;
+  font-size: 17px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.bot button:hover,
+.bot button.on {
+  background: #eee5ff;
+  border-color: #9c77dc;
+}
+
+/* Input */
+
+form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 20px;
+  background: white;
+  border-top: 1px solid var(--border);
+}
+
+#t {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 17px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  outline: none;
+  font: inherit;
+  font-size: 14px;
+  background: #faf9fd;
+  transition: .2s;
+}
+
+#t:focus {
+  border-color: #9875d3;
+  background: white;
+  box-shadow: 0 0 0 3px #eee7fc;
+}
+
+.attach {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #faf8ff;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.send {
+  padding: 12px 20px;
+  background: var(--primary);
+  color: white;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.send:hover {
+  background: var(--primary-dark);
+}
+
+.send:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+footer {
+  padding: 9px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  background: white;
+}
+
+/* Mobile */
+
+@media(max-width:600px) {
+  body {
+    padding: 0;
+  }
+
+  .app {
+    max-height: none;
+    border-radius: 0;
+    border: 0;
+  }
+
+  header {
+    padding: 13px;
+    gap: 9px;
+  }
+
+  .logo {
+    width: 39px;
+    height: 39px;
+  }
+
+  .brand h1 {
+    font-size: 15px;
+  }
+
+  .brand p {
+    font-size: 10px;
+  }
+
+  .header-actions {
+    gap: 5px;
+  }
+
+  select {
+    max-width: 90px;
+    font-size: 11px;
+  }
+
+  .new-chat {
+    padding: 8px;
+    font-size: 11px;
+  }
+
+  #log {
+    padding: 18px 13px;
+  }
+
+  .m {
+    max-width: 90%;
+  }
+
+  form {
+    padding: 11px;
+    gap: 7px;
+  }
+
+  .send {
+    padding: 12px;
+  }
+}
 </style>
-<header><b>Alumnx Assistant</b><select id="list" aria-label="Past chats"></select><button id="new">New chat</button></header>
-<div id="log"></div>
-<form><label title="Upload resume">📎<input id="f" type="file" accept=".pdf,.docx" hidden></label>
-<input id="t" placeholder="Type a message" aria-label="Message" autocomplete="off"><button>Send</button></form>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <div class="logo">A</div>
+
+  <div class="brand">
+    <h1>Alumnx Assistant</h1>
+    <p>AI-powered knowledge assistant</p>
+  </div>
+
+  <div class="header-actions">
+    <select id="list" aria-label="Past chats"></select>
+    <button class="new-chat" id="new">+ New</button>
+  </div>
+</header>
+
+<div id="log">
+  <div class="welcome" id="welcome">
+    <div class="welcome-icon">✦</div>
+    <h2>Welcome to Alumnx AI</h2>
+    <p>
+      Your intelligent assistant is here to help.
+      Ask questions, explore information, or upload your resume
+      to get started.
+    </p>
+  </div>
+</div>
+
+<form>
+  <label class="attach" title="Upload resume">
+    📎
+    <input id="f" type="file" accept=".pdf,.docx" hidden>
+  </label>
+
+  <input
+    id="t"
+    placeholder="Ask Alumnx anything..."
+    aria-label="Message"
+    autocomplete="off"
+  >
+
+  <button class="send" type="submit">Send ➤</button>
+</form>
+
+<footer>
+  Powered by Alumnx AI Labs
+</footer>
+
+</div>
+
 <script>
-const $=s=>document.querySelector(s), user=localStorage.user||(localStorage.user=crypto.randomUUID());
+const $=s=>document.querySelector(s),
+user=localStorage.user||(localStorage.user=crypto.randomUUID());
+
 let conv=localStorage.conv||crypto.randomUUID();
+
 function add(m){
-  const d=document.createElement('div');d.className='m '+m.role;d.textContent=m.text;
+
+  $('#welcome')?.remove();
+
+  const d=document.createElement('div');
+  d.className='m '+m.role;
+  d.textContent=m.text;
+
   if(m.role==='bot'&&m.id){
-    const s=document.createElement('small'),u=m.usage,f=x=>`${x.input} in, ${x.output} out, $${x.cost.toFixed(6)}`;
-    s.textContent=`This query: ${f(u.query)}\nChat: ${f(u.conversation)}`;
-    s.title=u.stages.map(x=>`${x.stage}: ${f(x)}`).join('\n');d.append(s);
-    for(const [v,e] of [['happy','🙂'],['neutral','😐'],['not happy','🙁']]){
-      const b=document.createElement('button');b.textContent=e;b.title=v;if(m.feedback===v)b.className='on';
-      b.onclick=async()=>{await api('/api/feedback',json({user,id:m.id,value:v}));d.querySelectorAll('button').forEach(x=>x.className='');b.className='on'};
+
+    for(const [v,e] of [
+      ['happy','🙂'],
+      ['neutral','😐'],
+      ['not happy','🙁']
+    ]){
+
+      const b=document.createElement('button');
+      b.textContent=e;
+      b.title=v;
+
+      if(m.feedback===v)b.className='on';
+
+      b.onclick=async()=>{
+        try {
+          await api('/api/feedback',
+            json({user,id:m.id,value:v})
+          );
+
+          d.querySelectorAll('button').forEach(
+            x=>x.className=''
+          );
+
+          b.className='on';
+        } catch(e) {
+          alert(e.message);
+        }
+      };
+
       d.append(b);
     }
   }
-  $('#log').append(d);d.scrollIntoView();return d;
+
+  $('#log').append(d);
+  d.scrollIntoView({behavior:'smooth'});
+  return d;
 }
-const json=o=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});
-async function api(url,o){const r=await fetch(url,o);if(!r.ok)throw Error((await r.json().catch(()=>({}))).detail||'Request failed. Try again.');return r.json()}
+
+const json=o=>({
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify(o)
+});
+
+async function api(url,o){
+  const r=await fetch(url,o);
+
+  if(!r.ok)
+    throw Error(
+      (await r.json().catch(()=>({}))).detail||
+      'Request failed. Try again.'
+    );
+
+  return r.json();
+}
+
 async function load(){
-  localStorage.conv=conv;$('#log').textContent='';
-  (await api(`/api/messages?user=${user}&conv=${conv}`)).forEach(add);
+
+  localStorage.conv=conv;
+  $('#log').textContent='';
+
+  (await api(
+    `/api/messages?user=${encodeURIComponent(user)}&conv=${encodeURIComponent(conv)}`
+  )).forEach(add);
+
+  if(!$('#log').children.length){
+    $('#log').innerHTML=`
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">✦</div>
+        <h2>Welcome to Alumnx AI</h2>
+        <p>Your intelligent assistant is ready. Ask anything to get started.</p>
+      </div>`;
+  }
+
   await chats();
 }
+
 async function chats(){
-  const l=await api(`/api/conversations?user=${user}`);
-  if(!l.some(c=>c.conv===conv))l.unshift({conv,title:'New chat'});
-  $('#list').replaceChildren(...l.map(c=>new Option(c.title.slice(0,40),c.conv,false,c.conv===conv)));
+
+  const l=await api(
+    `/api/conversations?user=${encodeURIComponent(user)}`
+  );
+
+  if(!l.some(c=>c.conv===conv))
+    l.unshift({conv,title:'New chat'});
+
+  $('#list').replaceChildren(
+    ...l.map(c=>new Option(
+      c.title.slice(0,40),
+      c.conv,
+      false,
+      c.conv===conv
+    ))
+  );
 }
+
 async function send(shown,url,o){
-  add({role:'user',text:shown});const w=add({role:'bot',text:'typing…'});
-  $('form button').disabled=true;
-  try{const r=await api(url,o);w.remove();add({role:'bot',...r});await chats()}
-  catch(e){w.textContent=e.message}
-  $('form button').disabled=false;
+
+  add({role:'user',text:shown});
+
+  const w=add({role:'bot',text:'Thinking...'});
+
+  $('form button[type="submit"]').disabled=true;
+
+  try{
+
+    const r=await api(url,o);
+
+    w.remove();
+
+    add({role:'bot',...r});
+
+    await chats();
+
+  }catch(e){
+
+    w.textContent=e.message;
+
+  }
+
+  $('form button[type="submit"]').disabled=false;
 }
-$('form').onsubmit=e=>{e.preventDefault();const text=$('#t').value.trim();if(!text||$('form button').disabled)return;$('#t').value='';send(text,'/api/chat',json({user,conv,text}))};
-$('#f').onchange=e=>{const file=e.target.files[0];if(!file)return;const b=new FormData();b.append('file',file);b.append('user',user);b.append('conv',conv);send('📄 '+file.name,'/api/resume',{method:'POST',body:b});e.target.value=''};
-$('#new').onclick=()=>{conv=crypto.randomUUID();load()};
-$('#list').onchange=e=>{conv=e.target.value;load()};
-load();
+
+$('form').onsubmit=e=>{
+
+  e.preventDefault();
+
+  const text=$('#t').value.trim();
+
+  if(!text||$('form button[type="submit"]').disabled)
+    return;
+
+  $('#t').value='';
+
+  send(
+    text,
+    '/api/chat',
+    json({user,conv,text})
+  );
+};
+
+$('#f').onchange=e=>{
+
+  const file=e.target.files[0];
+
+  if(!file)return;
+
+  const b=new FormData();
+
+  b.append('file',file);
+  b.append('user',user);
+  b.append('conv',conv);
+
+  send(
+    '📄 '+file.name,
+    '/api/resume',
+    {method:'POST',body:b}
+  );
+
+  e.target.value='';
+};
+
+$('#new').onclick=()=>{
+  conv=crypto.randomUUID();
+  load();
+};
+
+$('#list').onchange=e=>{
+  conv=e.target.value;
+  load();
+};
+
+load().catch(e=>{
+  $('#log').textContent='Unable to load chats: '+e.message;
+});
+
 </script>
+</body>
+</html>
