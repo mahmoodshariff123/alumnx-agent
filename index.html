@@ -3,61 +3,56 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#075e54">
 <title>Alumnx Assistant</title>
 
 <style>
 * {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
 }
 
 html, body {
   width: 100%;
   height: 100%;
-  min-height: 100%;
-  font-family: Arial, Helvetica, sans-serif;
-  color: #111b21;
+  margin: 0;
 }
 
 body {
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-  justify-content: center;
-  background: #d9dbd5;
+  font-family: Arial, sans-serif;
+  color: #111b21;
+  background: #efeae2;
+  overflow: hidden;
 }
 
 .app {
   width: 100%;
-  max-width: 1200px;
-  height: 100vh;
+  height: 100%;
   height: 100dvh;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   background: #efeae2;
-  box-shadow: 0 0 20px #0002;
 }
 
 /* HEADER */
 
 header {
-  min-height: 68px;
-  padding: 10px clamp(12px, 2.5vw, 24px);
-  background: #075e54;
-  color: white;
+  height: 68px;
+  min-height: 60px;
+  flex-shrink: 0;
+  padding: 8px clamp(12px, 2vw, 24px);
   display: flex;
   align-items: center;
-  gap: 13px;
-  flex-shrink: 0;
+  gap: 12px;
+  background: #075e54;
+  color: white;
 }
 
 .logo {
-  width: 43px;
-  height: 43px;
+  width: 42px;
+  height: 42px;
   flex-shrink: 0;
   border-radius: 50%;
   background: #d9fdd3;
@@ -75,40 +70,37 @@ header {
 
 .header-info strong {
   display: block;
-  font-size: clamp(14px, 1.5vw, 17px);
-  font-weight: 600;
+  font-size: 16px;
 }
 
 .header-info small {
   display: block;
-  color: #d5eee8;
   font-size: 12px;
+  color: #d5eee8;
   margin-top: 4px;
 }
 
 /* CHAT AREA */
 
 #log {
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
+  width: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: clamp(12px, 3vw, 28px);
+  padding: clamp(12px, 2.5vw, 28px);
   display: flex;
   flex-direction: column;
   gap: 10px;
-
   background-color: #efeae2;
-  background-image: radial-gradient(
-    #d8d0c5 0.7px,
-    transparent 0.7px
-  );
+  background-image: radial-gradient(#d8d0c5 .7px, transparent .7px);
   background-size: 20px 20px;
 }
 
-/* MESSAGE BUBBLES */
+/* CHAT BUBBLES */
 
 .m {
+  width: fit-content;
   max-width: min(78%, 720px);
   padding: 10px 13px;
   border-radius: 9px;
@@ -127,18 +119,17 @@ header {
 
 .bot {
   align-self: flex-start;
-  background: #fff;
+  background: white;
   border-top-left-radius: 2px;
 }
 
 .bot button {
-  border: 0;
+  border: none;
   background: #f0f2f5;
   border-radius: 20px;
   padding: 6px 10px;
   margin: 7px 5px 0 0;
   cursor: pointer;
-  font-size: 15px;
 }
 
 .bot button.on {
@@ -148,128 +139,101 @@ header {
 .welcome {
   align-self: center;
   max-width: 90%;
+  padding: 12px 18px;
+  border-radius: 9px;
   background: white;
   color: #54656f;
-  padding: 11px 18px;
-  border-radius: 9px;
-  font-size: 13px;
-  line-height: 1.5;
   text-align: center;
-  margin: 15px 0;
+  font-size: 13px;
 }
 
-/* MESSAGE INPUT */
+/* INPUT BAR */
 
 form {
+  width: 100%;
   min-height: 70px;
   flex-shrink: 0;
-  background: #f0f2f5;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: 10px clamp(10px, 2vw, 20px);
   padding-bottom: max(10px, env(safe-area-inset-bottom));
+  background: #f0f2f5;
 }
 
 .attach {
+  flex-shrink: 0;
   font-size: 24px;
   cursor: pointer;
-  color: #54656f;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
 }
 
 #t {
   flex: 1;
+  width: 0;
   min-width: 0;
   height: 46px;
-  border: 0;
+  border: none;
   outline: none;
   border-radius: 25px;
-  padding: 12px 18px;
-  font-size: 15px;
+  padding: 0 17px;
   background: white;
-}
-
-#t:focus {
-  box-shadow: 0 0 0 2px #b8ded1;
+  font-size: 16px;
 }
 
 .send {
+  flex-shrink: 0;
   width: 45px;
   height: 45px;
-  flex-shrink: 0;
-  border: 0;
+  border: none;
   border-radius: 50%;
   background: #075e54;
   color: white;
-  font-size: 19px;
+  font-size: 20px;
   cursor: pointer;
-  transition: background .2s;
-}
-
-.send:hover {
-  background: #128c7e;
 }
 
 .send:disabled {
   opacity: .5;
-  cursor: not-allowed;
 }
 
-/* TABLETS */
+/* TABLET */
 
 @media (min-width: 601px) and (max-width: 1024px) {
-  .app {
-    max-width: 100%;
+  .m {
+    max-width: 84%;
   }
 
   #log {
-    padding: 20px 5%;
-  }
-
-  .m {
-    max-width: 82%;
+    padding: 20px;
   }
 }
 
-/* MOBILE PHONES */
+/* MOBILE */
 
 @media (max-width: 600px) {
-  body {
-    background: #efeae2;
-  }
-
-  .app {
-    width: 100%;
-    max-width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    box-shadow: none;
-  }
-
   header {
+    height: 60px;
     min-height: 60px;
-    padding: 8px 12px;
-    gap: 10px;
+    padding: 7px 12px;
   }
 
   .logo {
-    width: 39px;
-    height: 39px;
+    width: 38px;
+    height: 38px;
     font-size: 20px;
+  }
+
+  .header-info strong {
+    font-size: 15px;
   }
 
   #log {
     padding: 12px 10px;
-    gap: 9px;
   }
 
   .m {
     max-width: 88%;
     font-size: 14px;
-    padding: 9px 11px;
   }
 
   form {
@@ -280,7 +244,7 @@ form {
 
   #t {
     height: 43px;
-    padding: 10px 14px;
+    padding: 0 13px;
     font-size: 16px;
   }
 
@@ -290,7 +254,7 @@ form {
   }
 }
 
-/* SMALL PHONES */
+/* VERY SMALL MOBILE */
 
 @media (max-width: 360px) {
   .header-info strong {
@@ -304,59 +268,34 @@ form {
   .attach {
     font-size: 21px;
   }
-
-  form {
-    gap: 6px;
-  }
 }
 </style>
 </head>
 
 <body>
-
 <div class="app">
 
-  <!-- HEADER -->
-  <header>
-    <div class="logo">A</div>
+<header>
+  <div class="logo">A</div>
+  <div class="header-info">
+    <strong>Alumnx Assistant</strong>
+    <small>AI-powered assistant · Online</small>
+  </div>
+  <span>✦</span>
+</header>
 
-    <div class="header-info">
-      <strong>Alumnx Assistant</strong>
-      <small>AI-powered assistant · Online</small>
-    </div>
+<div id="log"></div>
 
-    <span title="Alumnx AI">✦</span>
-  </header>
+<form id="chatForm">
+  <label class="attach" title="Upload resume">
+    📎
+    <input id="f" type="file" accept=".pdf,.docx" hidden>
+  </label>
 
-  <!-- CHAT MESSAGES -->
-  <div id="log"></div>
+  <input id="t" placeholder="Type a message..." autocomplete="off">
 
-  <!-- MESSAGE INPUT -->
-  <form id="chatForm">
-
-    <label class="attach" title="Upload resume">
-      📎
-      <input
-        id="f"
-        type="file"
-        accept=".pdf,.docx"
-        hidden
-      >
-    </label>
-
-    <input
-      id="t"
-      type="text"
-      placeholder="Type a message..."
-      autocomplete="off"
-      aria-label="Message"
-    >
-
-    <button class="send" type="submit" aria-label="Send message">
-      ➤
-    </button>
-
-  </form>
+  <button class="send" type="submit">➤</button>
+</form>
 
 </div>
 
@@ -368,42 +307,33 @@ const user = localStorage.user ||
 
 let conv = localStorage.conv || crypto.randomUUID();
 
-/* ADD MESSAGE */
-
 function add(m) {
   const d = document.createElement('div');
   d.className = 'm ' + m.role;
   d.textContent = m.text ?? '';
 
   if (m.role === 'bot' && m.id) {
-
     for (const [v, e] of [
       ['happy', '🙂'],
       ['neutral', '😐'],
       ['not happy', '🙁']
     ]) {
       const b = document.createElement('button');
-
       b.textContent = e;
       b.title = v;
 
-      if (m.feedback === v) {
-        b.className = 'on';
-      }
+      if (m.feedback === v) b.className = 'on';
 
       b.onclick = async () => {
         try {
           await api('/api/feedback', json({
-            user,
-            id: m.id,
-            value: v
+            user, id: m.id, value: v
           }));
 
-          d.querySelectorAll('button')
-            .forEach(x => x.className = '');
-
+          d.querySelectorAll('button').forEach(
+            x => x.className = ''
+          );
           b.className = 'on';
-
         } catch (e) {
           alert(e.message);
         }
@@ -415,34 +345,25 @@ function add(m) {
 
   $('#log').append(d);
   $('#log').scrollTop = $('#log').scrollHeight;
-
   return d;
 }
 
-/* API HELPERS */
-
 const json = o => ({
   method: 'POST',
-  headers: {
-    'Content-Type': 'application/json'
-  },
+  headers: {'Content-Type': 'application/json'},
   body: JSON.stringify(o)
 });
 
 async function api(url, o) {
   const r = await fetch(url, o);
-
   if (!r.ok) {
     throw Error(
       (await r.json().catch(() => ({}))).detail ||
-      'Something went wrong. Please try again.'
+      'Request failed. Please try again.'
     );
   }
-
   return r.json();
 }
-
-/* LOAD CHAT HISTORY */
 
 async function load() {
   localStorage.conv = conv;
@@ -460,109 +381,69 @@ async function load() {
       w.className = 'welcome';
       w.textContent =
         '🔒 Welcome to Alumnx Assistant. How can I help you today?';
-
       $('#log').append(w);
     }
-
   } catch (e) {
     const w = document.createElement('div');
     w.className = 'welcome';
-    w.textContent =
-      'Unable to load chat. Please refresh the page.';
-
+    w.textContent = 'Unable to load chat. Please refresh.';
     $('#log').append(w);
   }
 }
 
-/* SEND MESSAGE */
-
-async function send(shown, url, o) {
+async function send(shown, url, options) {
   const welcome = $('.welcome');
-
   if (welcome) welcome.remove();
 
-  add({
-    role: 'user',
-    text: shown
-  });
+  add({role: 'user', text: shown});
 
-  const w = add({
-    role: 'bot',
-    text: 'Typing...'
-  });
-
+  const waiting = add({role: 'bot', text: 'Typing...'});
   const button = $('.send');
   button.disabled = true;
 
   try {
-    const r = await api(url, o);
-
-    w.remove();
-
-    add({
-      role: 'bot',
-      ...r
-    });
-
+    const result = await api(url, options);
+    waiting.remove();
+    add({role: 'bot', ...result});
   } catch (e) {
-    w.textContent = e.message;
+    waiting.textContent = e.message;
   }
 
   button.disabled = false;
   $('#t').focus();
 }
 
-/* TEXT MESSAGE SUBMISSION */
-
 $('#chatForm').onsubmit = e => {
   e.preventDefault();
 
   const text = $('#t').value.trim();
-
   if (!text || $('.send').disabled) return;
 
   $('#t').value = '';
 
-  send(
-    text,
-    '/api/chat',
-    json({
-      user,
-      conv,
-      text
-    })
-  );
+  send(text, '/api/chat', json({
+    user, conv, text
+  }));
 };
-
-/* RESUME UPLOAD */
 
 $('#f').onchange = e => {
   const file = e.target.files[0];
-
   if (!file) return;
 
-  const b = new FormData();
+  const data = new FormData();
+  data.append('file', file);
+  data.append('user', user);
+  data.append('conv', conv);
 
-  b.append('file', file);
-  b.append('user', user);
-  b.append('conv', conv);
-
-  send(
-    '📄 ' + file.name,
-    '/api/resume',
-    {
-      method: 'POST',
-      body: b
-    }
-  );
+  send('📄 ' + file.name, '/api/resume', {
+    method: 'POST',
+    body: data
+  });
 
   e.target.value = '';
 };
 
-/* START */
-
 load();
 </script>
-
 </body>
 </html>
